@@ -532,6 +532,38 @@ a,button,.chip,.fc,.tile,select,label{-webkit-tap-highlight-color:transparent;to
 .gal .tile.feat .cap{font-family:var(--serif);font-size:clamp(1.15rem,2.4vw,1.7rem);padding:60px 22px 20px}
 .gal .tile.feat .cap small{font-size:.66rem;margin-bottom:6px}
 .fc sup{font-size:.62rem;margin-left:6px;opacity:.6;font-weight:600;vertical-align:baseline;position:relative;top:-.3em}
+
+/* contact CTAs */
+.ci{grid-template-columns:44px minmax(0,1fr) auto}
+.ci-body{min-width:0}
+.ci-act{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:8px}
+.cbtn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:0 18px;border-radius:999px;font:600 .9rem/1 var(--sans);border:1px solid var(--line);color:var(--brand);background:var(--bg);text-decoration:none;flex:1 1 auto;transition:transform .25s var(--ease),filter .25s,background .25s}
+.cbtn:hover{filter:brightness(.97);transform:translateY(-1px)}
+.cbtn:active{transform:scale(.98)}
+.cbtn-main{background:var(--brand);border-color:var(--brand);color:var(--on-brand)}
+.cbtn-wa{background:#1F6B45;border-color:#1F6B45;color:#fff}
+@media (min-width:520px){.cbtn{flex:0 0 auto}}
+.ci a.cbtn:hover{text-decoration:none}
+
+/* popups: never wider than the screen */
+dialog{box-sizing:border-box;max-width:100vw;overflow-x:hidden}
+#enq{inset-inline:0;max-width:100vw}
+@media (min-width:720px){#enq{inset-inline:0;margin:auto}}
+.enq-in,.enq-in>*,.enq-in form,.fg>*,.field,.picker,.enq-top>*{min-width:0;max-width:100%}
+.enq-in{box-sizing:border-box;width:100%}
+input[type=date]{-webkit-appearance:none;appearance:none;display:block;min-width:0;max-width:100%;text-align:left}
+input[type=date]::-webkit-date-and-time-value{text-align:left;min-height:1.3em}
+input,select,textarea{font-size:max(16px,1rem);max-width:100%}
+.lb{inset:0;width:100%;max-width:100%;box-sizing:border-box}
+.lb-in,.lb-stage,.lb-fig,.lb-top{min-width:0}
+.lb-art{max-width:100%}
+.toast{width:max-content;max-width:calc(100vw - 32px);box-sizing:border-box;overflow-wrap:anywhere}
+.chips{min-width:0}
+
+.ci{grid-template-columns:44px minmax(0,1fr)}
+.ci-act .rb{flex:none;width:44px;height:44px}
+.ci-body b{display:block;overflow-wrap:anywhere}
+.ci-body b{font-size:clamp(.92rem,4vw,1.02rem)}
 </style>
 </head><body>
 <button class="skip" type="button">Skip to content</button>
@@ -559,10 +591,8 @@ const CONFIG = {
   location: 'Bangalore, Karnataka, India',
   since: 2019,
   enquiryEndpoint: null,             // Phase 2: set to your API URL (see submitEnquiry)
-  social: [                          // add a url to turn a placeholder into a real link
-    { name: 'Instagram', url: '', icon: 'instagram' },
-    { name: 'Facebook',  url: '', icon: 'facebook' },
-    { name: 'YouTube',   url: '', icon: 'youtube' }
+  social: [                          // add more here later: { name, url, icon }
+    { name: 'Instagram', url: 'https://www.instagram.com/thraiphotography/', icon: 'instagram' }
   ]
 };
 
@@ -1180,14 +1210,16 @@ function contactForm() {
  ${fld(p, 'notes', 'Message', `<textarea id="${p}notes" data-k="notes" name="notes" placeholder="Tell us about your plans">${esc(x.notes)}</textarea>`, { opt: true, cls: 'full' })}</div>
  <div class="enq-act" style="margin-top:22px"><span class="demo-note" style="flex:1;min-width:220px">${icon('info', 18)}<span>Your details are filled into a WhatsApp message to ${CONFIG.phoneDisplay}. You tap Send in WhatsApp to deliver it. Nothing is stored on this site.</span></span><button type="submit" class="btn btn-primary">Send via WhatsApp <span class="ar">${icon('arrow-right', 18)}</span></button></div></form>`;
 }
-const ciItem = (ic, label, inner, copy) => `<div class="ci"><div class="ico">${icon(ic, 20)}</div><div style="min-width:0"><small>${label}</small>${inner}</div>${copy ? `<button class="rb" data-action="copy" data-copy="${esc(copy)}" aria-label="Copy ${label.toLowerCase()}">${icon('copy', 16)}</button>` : '<span></span>'}</div>`;
+const cbtn = (ic, label, href, cls = '', ext = false) => `<a class="cbtn ${cls}" href="${href}"${ext ? ' target="_blank" rel="noopener"' : ''}>${icon(ic, 17)}<span>${label}</span></a>`;
+const ciItem = (ic, label, inner, copy, acts = '') => `<div class="ci"><div class="ico">${icon(ic, 20)}</div><div class="ci-body"><small>${label}</small>${inner}</div>${acts || copy ? `<div class="ci-act">${acts}${copy ? `<button class="rb" data-action="copy" data-copy="${esc(copy)}" aria-label="Copy ${label.toLowerCase()}">${icon('copy', 16)}</button>` : ''}</div>` : ''}</div>`;
 function viewContact() {
+  const map = 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(CONFIG.location);
   return `<div class="wrap phead"><p class="eyebrow">Contact us</p><h1>Let us hear <em>your plans.</em></h1><p class="lead">Call, message on WhatsApp, or send an enquiry. Questions first? See the <a href="#faq" style="color:var(--brand)">FAQ</a>.</p></div>
 <div class="wrap cgrid"><div class="cinfo">
- ${ciItem('phone', 'Phone', `<a href="tel:${CONFIG.phoneTel}"><b>${esc(CONFIG.phoneDisplay)}</b></a>`, CONFIG.phoneDisplay)}
- <div class="ci"><div class="ico">${icon('message', 20)}</div><div><small>WhatsApp</small><a href="${waLink('Hello THRAI EVENTS, I have a question.')}" target="_blank" rel="noopener"><b>Chat on WhatsApp</b></a></div><span></span></div>
- ${ciItem('mail', 'Email', `<b>${esc(CONFIG.email)}</b>`, CONFIG.email)}
- ${ciItem('pin', 'Location', `<b>${esc(CONFIG.location)}</b><span class="hint" style="display:block;font-weight:400">Serving celebrations since ${CONFIG.since}.</span>`, '')}
+ ${ciItem('phone', 'Phone', `<b>${esc(CONFIG.phoneDisplay)}</b>`, CONFIG.phoneDisplay, cbtn('phone', 'Call now', 'tel:' + CONFIG.phoneTel, 'cbtn-main'))}
+ ${ciItem('message', 'WhatsApp', `<b>${esc(CONFIG.phoneDisplay)}</b>`, '', cbtn('message', 'Chat on WhatsApp', waLink('Hello THRAI EVENTS, I have a question.'), 'cbtn-wa', true))}
+ ${ciItem('mail', 'Email', `<b>${esc(CONFIG.email)}</b>`, CONFIG.email, cbtn('mail', 'Send email', 'mailto:' + CONFIG.email + '?subject=' + encodeURIComponent('Enquiry for THRAI EVENTS'), 'cbtn-main'))}
+ ${ciItem('pin', 'Location', `<b>${esc(CONFIG.location)}</b><span class="hint" style="display:block;font-weight:400">Serving celebrations since ${CONFIG.since}.</span>`, '', cbtn('pin', 'Open in Maps', map, '', true))}
 </div><div class="cform" id="cwrap">${contactForm()}</div></div>`;
 }
 function bindContact() {
@@ -1222,7 +1254,7 @@ function renderChrome() {
   $('#foot').innerHTML = `<div class="wrap"><div class="fgrid"><div>${wordmark()}<p style="margin-top:18px">A one-stop destination for discovering services and professionals for weddings, celebrations and special occasions.</p><div class="socs">${CONFIG.social.map(s => s.url ? `<a class="soc" href="${esc(s.url)}" target="_blank" rel="noopener" aria-label="${s.name}">${icon(s.icon, 18)}</a>` : `<button type="button" class="soc" data-action="social" data-name="${s.name}" aria-label="${s.name} (link not set)">${icon(s.icon, 18)}</button>`).join('')}</div></div>
  <div><h4>Quick links</h4><ul>${NAV.map(n => `<li><a href="#${n[0]}">${n[1]}</a></li>`).join('')}<li><a href="#faq">FAQ</a></li></ul></div>
  <div><h4>Services</h4><ul>${CATS.map(c => `<li><a href="#services-${c.id}">${esc(c.name)}</a></li>`).join('')}</ul></div>
- <div><h4>Contact</h4><ul><li><a href="tel:${CONFIG.phoneTel}">${icon('phone', 16)}${esc(CONFIG.phoneDisplay)}</a></li><li><span>${icon('mail', 16)}${esc(CONFIG.email)}</span></li><li><span>${icon('pin', 16)}${esc(CONFIG.location)}</span></li></ul></div></div>
+ <div><h4>Contact</h4><ul><li><a href="tel:${CONFIG.phoneTel}">${icon('phone', 16)}${esc(CONFIG.phoneDisplay)}</a></li><li><a href="mailto:${CONFIG.email}">${icon('mail', 16)}${esc(CONFIG.email)}</a></li><li><span>${icon('pin', 16)}${esc(CONFIG.location)}</span></li></ul></div></div>
  <div class="fine"><span>© ${new Date().getFullYear()} ${CONFIG.brand} · Since ${CONFIG.since}. All rights reserved.</span><p>THRAI EVENTS is a discovery and enquiry platform.</p></div></div>`;
 }
 let menuOpen = false;
